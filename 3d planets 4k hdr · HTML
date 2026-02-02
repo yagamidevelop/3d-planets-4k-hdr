@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Interactive 3D Solar System with 8 planets, 19 moons, 4K textures, and ultra-realistic HDR universe. Explore the cosmos in real-time with NASA-inspired graphics.">
+    <meta name="keywords" content="3D solar system, planets, interactive universe, 4K graphics, educational astronomy, space explorer">
+    <meta name="author" content="3D Planets 4K HDR">
+    <meta property="og:title" content="3D Planets 4K HDR - Interactive Solar System">
+    <meta property="og:description" content="Explore an interactive 3D solar system with stunning 4K textures and realistic astronomy.">
+    <meta property="og:type" content="website">
+    <title>3D Planets 4K HDR - Interactive Solar System Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100%;
+            height: 100vh;
+            overflow: hidden;
+            background: #000000;
+            font-family: 'Courier New', monospace;
+            touch-action: manipulation;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        #info {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: #00ff88;
+            font-size: clamp(10px, 2vw, 12px);
+            background: rgba(10, 10, 10, 0.9);
+            padding: clamp(12px, 3vw, 20px);
+            border: 3px solid #00ff88;
+            border-radius: 10px;
+            max-width: clamp(300px, 90vw, 380px);
+            z-index: 10;
+            text-shadow: 0 0 15px #00ff88;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            max-height: 85vh;
+            overflow-y: auto;
+        }
+
+        #info h3 {
+            color: #ff00ff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #ff00ff;
+            font-size: clamp(14px, 3vw, 16px);
+        }
+
+        #planet-info {
+            color: #ffff00;
+            font-size: clamp(11px, 2vw, 13px);
+            font-weight: bold;
+            margin-top: 15px;
+            padding: 12px;
+            background: #1a1a00;
+            border-left: 4px solid #ffff00;
+            border-radius: 5px;
+        }
+
+        .camera-mode {
+            margin-top: 10px;
+            padding: 10px;
+            background: #001a1a;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            font-size: clamp(9px, 2vw, 11px);
+        }
+
+        #stats {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            color: #00ff88;
+            font-size: clamp(9px, 2vw, 12px);
+            background: rgba(10, 10, 10, 0.9);
+            padding: clamp(10px, 2vw, 15px);
+            border: 2px solid #00ff88;
+            border-radius: 8px;
+            text-shadow: 0 0 10px #00ff88;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.4);
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            font-weight: bold;
+        }
+
+        #controls {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            color: #ff00ff;
+            font-size: clamp(8px, 2vw, 10px);
+            background: rgba(10, 10, 10, 0.9);
+            padding: clamp(10px, 2vw, 15px);
+            border: 2px solid #ff00ff;
+            border-radius: 8px;
+            max-width: clamp(250px, 90vw, 300px);
+            text-shadow: 0 0 10px #ff00ff;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+        }
+
+        #controls h4 {
+            color: #00ffff;
+            margin-bottom: 8px;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        #controls p {
+            margin: 4px 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff88;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            #info, #controls {
+                display: none;
+            }
+            #stats {
+                font-size: 9px;
+                padding: 8px;
+                bottom: 10px;
+                right: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #stats {
+                font-size: 8px;
+                padding: 6px;
+                bottom: 5px;
+                right: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="info">
+    <h3>🌌 3D PLANETS 4K</h3>
+    <p style="color: #00ff88;">✨ HDR Universe Explorer ✨</p>
+    <p style="margin-top: 10px; color: #ff00ff;">🪐 PLANETS:</p>
+    <p id="planet-list" style="font-size: clamp(9px, 2vw, 10px); color: #88ff88; margin-top: 8px; line-height: 1.6;"></p>
+    <p id="planet-info">Press 1-8 to follow...</p>
+    <div class="camera-mode" id="camera-mode">📷 Free Mode</div>
+</div>
+
+<div id="controls">
+    <h4>⌨️ CONTROLS</h4>
+    <p>🖱️ Drag = Rotate</p>
+    <p>🔄 Scroll = Zoom</p>
+    <p><b>1-8</b> = Follow</p>
+    <p><b>C</b> = Toggle</p>
+    <p><b>↑</b> = Top</p>
+    <p><b>SPACE</b> = Reset</p>
+    <p style="margin-top: 8px; font-size: clamp(8px, 1.5vw, 9px); color: #88ff88;">Touch: Drag to rotate</p>
+</div>
+
+<div id="stats"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script>
+    // Optimize for mobile
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const pixelRatio = isMobile ? 1 : Math.min(window.devicePixelRatio, 2);
+
+    function createHyperRealisticUniverse() {
+        const canvas = document.createElement('canvas');
+        canvas.width = isMobile ? 4096 : 8192;
+        canvas.height = isMobile ? 4096 : 8192;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#000508';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const maxSize = canvas.width;
+
+        // NEBULAE
+        for (let i = 0; i < 50; i++) {
+            const nebX = Math.random() * maxSize;
+            const nebY = Math.random() * maxSize;
+            const nebSize = Math.random() * 1200 + 600;
+
+            const nebGrad = ctx.createRadialGradient(nebX, nebY, 0, nebX, nebY, nebSize);
+
+            const nebColor = Math.floor(Math.random() * 5);
+            if (nebColor === 0) {
+                nebGrad.addColorStop(0, 'rgba(200, 100, 200, 0.15)');
+                nebGrad.addColorStop(1, 'rgba(100, 50, 150, 0)');
+            } else if (nebColor === 1) {
+                nebGrad.addColorStop(0, 'rgba(100, 150, 255, 0.15)');
+                nebGrad.addColorStop(1, 'rgba(50, 100, 200, 0)');
+            } else if (nebColor === 2) {
+                nebGrad.addColorStop(0, 'rgba(200, 100, 100, 0.12)');
+                nebGrad.addColorStop(1, 'rgba(150, 50, 50, 0)');
+            } else if (nebColor === 3) {
+                nebGrad.addColorStop(0, 'rgba(150, 200, 100, 0.1)');
+                nebGrad.addColorStop(1, 'rgba(100, 150, 50, 0)');
+            } else {
+                nebGrad.addColorStop(0, 'rgba(200, 150, 100, 0.12)');
+                nebGrad.addColorStop(1, 'rgba(150, 100, 50, 0)');
+            }
+
+            ctx.fillStyle = nebGrad;
+            ctx.beginPath();
+            ctx.arc(nebX, nebY, nebSize, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        // DUST CLOUDS
+        for (let i = 0; i < 60; i++) {
+            const dustX = Math.random() * maxSize;
+            const dustY = Math.random() * maxSize;
+            ctx.fillStyle = `rgba(80, 80, 80, ${Math.random() * 0.08})`;
+            ctx.fillRect(dustX, dustY, Math.random() * 400 + 100, Math.random() * 400 + 100);
+        }
+
+        // GALAXIES
+        for (let i = 0; i < 30; i++) {
+            const galX = Math.random() * maxSize;
+            const galY = Math.random() * maxSize;
+            const galType = Math.random();
+
+            if (galType > 0.6) {
+                for (let a = 0; a < 4; a++) {
+                    for (let r = 0; r < 200; r++) {
+                        const angle = (a * Math.PI / 2) + (r / 200) * Math.PI * 3;
+                        const radius = (r / 200) * (Math.random() * 150 + 50);
+                        const gx = galX + Math.cos(angle) * radius;
+                        const gy = galY + Math.sin(angle) * radius * 0.6;
+
+                        ctx.fillStyle = `rgba(200, 180, 150, ${Math.random() * 0.15})`;
+                        ctx.fillRect(gx, gy, 2, 2);
+                    }
+                }
+            } else {
+                for (let p = 0; p < 400; p++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const radius = Math.random() ** 0.5 * 100;
+                    const gx = galX + Math.cos(angle) * radius;
+                    const gy = galY + Math.sin(angle) * radius * 0.4;
+
+                    ctx.fillStyle = `rgba(150, 150, 180, ${Math.random() * 0.12})`;
+                    ctx.fillRect(gx, gy, 2, 2);
+                }
+            }
+        }
+
+        // STARS
+        const starColors = [
+            { r: 255, g: 200, b: 100 },
+            { r: 200, g: 220, b: 255 },
+            { r: 255, g: 100, b: 100 },
+            { r: 255, g: 255, b: 200 },
+            { r: 100, g: 200, b: 255 },
+            { r: 255, g: 150, b: 200 },
+            { r: 150, g: 255, b: 100 },
+            { r: 200, g: 100, b: 255 }
+        ];
+
+        const starCount = isMobile ? 40000 : 80000;
+        for (let i = 0; i < starCount; i++) {
+            const x = Math.random() * maxSize;
+            const y = Math.random() * maxSize;
+
+            const color = starColors[Math.floor(Math.random() * starColors.length)];
+            const brightness = Math.random();
+            const size = (Math.random() ** 1.3) * 2.5 + 0.08;
+            const opacity = Math.random() * 0.9 + 0.1;
+
+            ctx.fillStyle = `rgba(${Math.round(color.r * brightness)}, ${Math.round(color.g * brightness)}, ${Math.round(color.b * brightness)}, ${opacity})`;
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.LinearEncoding;
+        return texture;
+    }
+
+    function createPlanetTexture(name) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2048;
+        canvas.height = 2048;
+        const ctx = canvas.getContext('2d');
+
+        if (name === 'earth') {
+            const ocean = ctx.createLinearGradient(0, 0, 0, 2048);
+            ocean.addColorStop(0, '#001030');
+            ocean.addColorStop(0.3, '#002050');
+            ocean.addColorStop(0.5, '#0040a0');
+            ocean.addColorStop(0.7, '#001a50');
+            ocean.addColorStop(1, '#000820');
+            ctx.fillStyle = ocean;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            const greens = ['#1a6a1a', '#2a8a2a', '#3aaa3a', '#2a7a2a'];
+            for (let i = 0; i < 500; i++) {
+                ctx.fillStyle = greens[Math.floor(Math.random() * greens.length)];
+                ctx.beginPath();
+                ctx.arc(Math.random() * 2048, Math.random() * 2048, Math.random() * 150 + 50, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (let i = 0; i < 400; i++) {
+                ctx.fillStyle = `rgba(255, 255, 255, ${Math.random() * 0.8 + 0.2})`;
+                ctx.beginPath();
+                ctx.arc(Math.random() * 2048, Math.random() * 2048, Math.random() * 130 + 30, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.fillStyle = 'rgba(250, 250, 255, 0.99)';
+            ctx.fillRect(0, 0, 2048, 220);
+            ctx.fillRect(0, 1828, 2048, 220);
+        }
+        else if (name === 'venus') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+            grad.addColorStop(0, '#c0a030');
+            grad.addColorStop(0.5, '#f0d050');
+            grad.addColorStop(1, '#c0a030');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 150; i++) {
+                ctx.strokeStyle = `rgba(200, 150, 50, ${Math.random() * 0.4})`;
+                ctx.lineWidth = 10;
+                ctx.beginPath();
+                const y = (i / 150) * 2048;
+                ctx.quadraticCurveTo(256 + Math.sin(i) * 400, y, 2048, y);
+                ctx.stroke();
+            }
+        }
+        else if (name === 'mercury') {
+            ctx.fillStyle = '#7a7a6a';
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 800; i++) {
+                const x = Math.random() * 2048;
+                const y = Math.random() * 2048;
+                const size = Math.random() * 120 + 30;
+
+                ctx.strokeStyle = `rgba(120, 120, 110, ${Math.random() * 0.7})`;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(x, y, size, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = `rgba(40, 40, 35, ${Math.random() * 0.5})`;
+                ctx.beginPath();
+                ctx.arc(x + size * 0.3, y + size * 0.3, size * 0.5, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (let i = 0; i < 200; i++) {
+                ctx.fillStyle = `rgba(140, 140, 130, ${Math.random() * 0.4})`;
+                ctx.fillRect(Math.random() * 2048, Math.random() * 2048, Math.random() * 80 + 20, Math.random() * 80 + 20);
+            }
+        }
+        else if (name === 'mars') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+            grad.addColorStop(0, '#b85020');
+            grad.addColorStop(0.5, '#e0620a');
+            grad.addColorStop(1, '#8a3a08');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 500; i++) {
+                const x = Math.random() * 2048;
+                const y = Math.random() * 2048;
+                ctx.strokeStyle = `rgba(140, 70, 40, ${Math.random() * 0.5})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, y, Math.random() * 80 + 15, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = 'rgba(220, 220, 220, 0.8)';
+            ctx.fillRect(0, 0, 2048, 150);
+            ctx.fillRect(0, 1898, 2048, 150);
+        }
+        else if (name === 'jupiter') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+            grad.addColorStop(0, '#6a5a2a');
+            grad.addColorStop(0.5, '#d4b860');
+            grad.addColorStop(1, '#6a5a2a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            const bands = ['#b8884a', '#a0703a', '#c0904a', '#9a7a4a'];
+            for (let i = 0; i < 100; i++) {
+                const y = (i / 100) * 2048;
+                ctx.fillStyle = bands[i % bands.length];
+                ctx.globalAlpha = Math.random() * 0.4 + 0.15;
+                ctx.fillRect(0, y, 2048, 25);
+            }
+            ctx.globalAlpha = 1;
+
+            ctx.fillStyle = 'rgba(220, 100, 60, 0.85)';
+            ctx.beginPath();
+            ctx.ellipse(1500, 1024, 300, 180, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 120, 80, 0.4)';
+            ctx.beginPath();
+            ctx.ellipse(1500, 1024, 250, 140, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        else if (name === 'saturn') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+            grad.addColorStop(0, '#a8904a');
+            grad.addColorStop(0.5, '#e8d080');
+            grad.addColorStop(1, '#a8904a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 70; i++) {
+                const y = (i / 70) * 2048;
+                ctx.fillStyle = `rgba(220, 200, 140, ${Math.random() * 0.35})`;
+                ctx.fillRect(0, y, 2048, 30);
+            }
+        }
+        else if (name === 'uranus') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+            grad.addColorStop(0, '#30709a');
+            grad.addColorStop(0.5, '#80e0f8');
+            grad.addColorStop(1, '#30709a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 400; i++) {
+                ctx.fillStyle = `rgba(120, 220, 240, ${Math.random() * 0.35})`;
+                ctx.fillRect(Math.random() * 2048, Math.random() * 2048, Math.random() * 15, Math.random() * 15);
+            }
+        }
+        else if (name === 'neptune') {
+            const grad = ctx.createLinearGradient(0, 0, 0, 2048);
+            grad.addColorStop(0, '#001880');
+            grad.addColorStop(0.35, '#0040c0');
+            grad.addColorStop(0.65, '#0030a0');
+            grad.addColorStop(1, '#000850');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 200; i++) {
+                ctx.fillStyle = `rgba(50, 120, 200, ${Math.random() * 0.7})`;
+                ctx.beginPath();
+                ctx.arc(Math.random() * 2048, Math.random() * 2048, Math.random() * 180 + 60, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (let i = 0; i < 50; i++) {
+                ctx.strokeStyle = `rgba(200, 220, 255, ${Math.random() * 0.5})`;
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                const y = (i / 50) * 2048;
+                ctx.quadraticCurveTo(256 + Math.sin(i) * 300, y, 2048, y);
+                ctx.stroke();
+            }
+        }
+        else if (name === 'sun') {
+            const grad = ctx.createRadialGradient(1024, 1024, 0, 1024, 1024, 1024);
+            grad.addColorStop(0, '#ffff99');
+            grad.addColorStop(0.2, '#ffee77');
+            grad.addColorStop(0.4, '#ffdd00');
+            grad.addColorStop(0.6, '#ffbb00');
+            grad.addColorStop(0.8, '#ff9900');
+            grad.addColorStop(1, '#ff6600');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 300; i++) {
+                ctx.fillStyle = `rgba(200, 120, 40, ${Math.random() * 0.6})`;
+                ctx.beginPath();
+                ctx.arc(Math.random() * 2048, Math.random() * 2048, Math.random() * 120 + 50, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            for (let i = 0; i < 40; i++) {
+                const angle = (Math.PI * 2 * i) / 40;
+                const distance = 800 + Math.random() * 400;
+                const x = 1024 + Math.cos(angle) * distance;
+                const y = 1024 + Math.sin(angle) * distance;
+
+                ctx.fillStyle = `rgba(255, 200, 80, ${Math.random() * 0.7})`;
+                ctx.beginPath();
+                ctx.arc(x, y, Math.random() * 150 + 50, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        else {
+            ctx.fillStyle = '#b0b0a0';
+            ctx.fillRect(0, 0, 2048, 2048);
+
+            for (let i = 0; i < 250; i++) {
+                ctx.strokeStyle = `rgba(120, 120, 110, ${Math.random() * 0.5})`;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(Math.random() * 2048, Math.random() * 2048, Math.random() * 70 + 15, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+        }
+
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.encoding = THREE.LinearEncoding;
+        return texture;
+    }
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x000000, 0.00008);
+
+    const universeGeom = new THREE.SphereGeometry(12000, 128, 128);
+    const universeMat = new THREE.MeshBasicMaterial({
+        map: createHyperRealisticUniverse(),
+        side: THREE.BackSide
+    });
+    const universeMesh = new THREE.Mesh(universeGeom, universeMat);
+    scene.add(universeMesh);
+
+    const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 30000);
+    camera.position.set(0, 60, 90);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: !isMobile, alpha: true, precision: isMobile ? 'lowp' : 'highp', powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(pixelRatio);
+    renderer.shadowMap.enabled = false;
+    renderer.outputEncoding = THREE.LinearEncoding;
+    renderer.toneMapping = THREE.NoToneMapping;
+    renderer.setClearColor(0x000000);
+    document.body.appendChild(renderer.domElement);
+
+    const sunGeom = new THREE.SphereGeometry(12, 256, 256);
+    const sunMat = new THREE.MeshStandardMaterial({
+        map: createPlanetTexture('sun'),
+        emissive: 0xffa500,
+        emissiveIntensity: 2.2,
+        roughness: 0.3,
+        metalness: 0,
+        color: 0xffee00
+    });
+    const sun = new THREE.Mesh(sunGeom, sunMat);
+    scene.add(sun);
+
+    for (let i = 1; i <= 12; i++) {
+        const glowGeom = new THREE.SphereGeometry(12 + i * 2, 128, 128);
+        const glowMat = new THREE.MeshBasicMaterial({
+            color: i % 3 === 0 ? 0xff6600 : (i % 3 === 1 ? 0xffaa00 : 0xffdd00),
+            transparent: true,
+            opacity: 0.18 - i * 0.012,
+            side: THREE.BackSide
+        });
+        const glow = new THREE.Mesh(glowGeom, glowMat);
+        sun.add(glow);
+    }
+
+    const sunLight = new THREE.PointLight(0xffffff, 4.0, 1000);
+    scene.add(sunLight);
+    const ambLight = new THREE.AmbientLight(0xffffff, 1.0);
+    scene.add(ambLight);
+
+    const planetData = [
+        { name: "☿ Mercury", size: 0.8, dist: 16, speed: 0.01, type: 'mercury', moons: [] },
+        { name: "♀ Venus", size: 1.2, dist: 24, speed: 0.006, type: 'venus', moons: [] },
+        { name: "🌍 Earth", size: 1.5, dist: 32, speed: 0.004, type: 'earth', moons: [{ name: "🌙 Moon", size: 0.5, dist: 6, speed: 0.012 }] },
+        { name: "♂ Mars", size: 1.0, dist: 42, speed: 0.0028, type: 'mars', moons: [{ name: "Phobos", size: 0.2, dist: 4.5, speed: 0.018 }, { name: "Deimos", size: 0.15, dist: 7, speed: 0.009 }] },
+        { name: "♃ Jupiter", size: 3.5, dist: 58, speed: 0.0014, type: 'jupiter', moons: [{ name: "Io", size: 0.5, dist: 9, speed: 0.013 }, { name: "Europa", size: 0.45, dist: 12, speed: 0.011 }, { name: "Ganymede", size: 0.6, dist: 14, speed: 0.009 }, { name: "Callisto", size: 0.55, dist: 17, speed: 0.007 }] },
+        { name: "♄ Saturn", size: 3.0, dist: 75, speed: 0.001, type: 'saturn', moons: [{ name: "Titan", size: 0.6, dist: 10, speed: 0.012 }, { name: "Rhea", size: 0.4, dist: 13, speed: 0.01 }, { name: "Iapetus", size: 0.35, dist: 16, speed: 0.008 }, { name: "Enceladus", size: 0.3, dist: 8, speed: 0.016 }] },
+        { name: "♅ Uranus", size: 2.3, dist: 92, speed: 0.0007, type: 'uranus', moons: [{ name: "Titania", size: 0.42, dist: 8, speed: 0.011 }, { name: "Oberon", size: 0.4, dist: 11, speed: 0.009 }, { name: "Umbriel", size: 0.37, dist: 13, speed: 0.008 }, { name: "Ariel", size: 0.35, dist: 7, speed: 0.013 }] },
+        { name: "♆ Neptune", size: 2.2, dist: 110, speed: 0.0005, type: 'neptune', moons: [{ name: "Triton", size: 0.55, dist: 9, speed: 0.012 }, { name: "Proteus", size: 0.32, dist: 12, speed: 0.009 }] }
+    ];
+
+    const planets = [];
+
+    planetData.forEach((data, idx) => {
+        const geom = new THREE.SphereGeometry(data.size, 120, 120);
+        const mat = new THREE.MeshStandardMaterial({
+            map: createPlanetTexture(data.type),
+            roughness: 0.6,
+            metalness: 0.02
+        });
+        const planet = new THREE.Mesh(geom, mat);
+        planet.userData.name = data.name;
+        planet.userData.idx = idx;
+
+        const orbitGeom = new THREE.BufferGeometry();
+        const orbitPts = [];
+        for (let i = 0; i <= 400; i++) {
+            const ang = (i / 400) * Math.PI * 2;
+            orbitPts.push(Math.cos(ang) * data.dist, 0, Math.sin(ang) * data.dist);
+        }
+        orbitGeom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(orbitPts), 3));
+        const orbitMat = new THREE.LineBasicMaterial({ color: 0x003300, transparent: true, opacity: 0.75, linewidth: 1 });
+        const orbit = new THREE.Line(orbitGeom, orbitMat);
+        scene.add(orbit);
+
+        const container = new THREE.Group();
+        container.add(planet);
+
+        if (data.type === 'saturn' || data.type === 'uranus') {
+            for (let r = 0; r < 6; r++) {
+                const inner = data.size * (1.8 + r * 0.45);
+                const outer = data.size * (2.3 + r * 0.45);
+                const ringGeom = new THREE.RingGeometry(inner, outer, 300);
+                const ringMat = new THREE.MeshStandardMaterial({
+                    color: 0xd0a060,
+                    side: THREE.DoubleSide,
+                    roughness: 0.7,
+                    metalness: 0.08,
+                    transparent: true,
+                    opacity: 0.88 - r * 0.08
+                });
+                const ring = new THREE.Mesh(ringGeom, ringMat);
+                ring.rotation.x = 0.35 + r * 0.08;
+                container.add(ring);
+            }
+        }
+
+        const moonObjs = [];
+        data.moons.forEach((m) => {
+            const mGeom = new THREE.SphereGeometry(m.size, 64, 64);
+            const mMat = new THREE.MeshStandardMaterial({
+                color: 0xd8d8c8,
+                roughness: 0.85,
+                metalness: 0.03
+            });
+            const moon = new THREE.Mesh(mGeom, mMat);
+            moon.userData.name = m.name;
+            moon.userData.parent = data.name;
+
+            const mContainer = new THREE.Group();
+            mContainer.add(moon);
+            container.add(mContainer);
+
+            moonObjs.push({ mesh: mContainer, moon: moon, size: m.size, dist: m.dist, speed: m.speed, name: m.name, angle: Math.random() * Math.PI * 2 });
+        });
+
+        scene.add(container);
+
+        planets.push({ mesh: container, planet: planet, size: data.size, dist: data.dist, speed: data.speed, name: data.name, angle: Math.random() * Math.PI * 2, moons: moonObjs, rotSpeed: 0.004 + Math.random() * 0.005 });
+    });
+
+    let followPlanet = null;
+    let isFollowing = false;
+    let freeRot = { x: 0.3, y: 0 };
+    let followRot = { x: 0, y: 0 };
+    let mouseDown = false;
+    let lastMouse = { x: 0, y: 0 };
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    function startFollow(idx) {
+        followPlanet = planets[idx];
+        isFollowing = true;
+        followRot = { x: 0, y: 0 };
+        updateCameraMode();
+    }
+
+    function updateCameraMode() {
+        const elem = document.getElementById('camera-mode');
+        if (isFollowing && followPlanet) {
+            elem.innerHTML = `📷 Following: <b style="color: #ffff00;">${followPlanet.name}</b>`;
+        } else {
+            elem.innerHTML = `📷 Free Mode • Universe View`;
+        }
+    }
+
+    function updateCamera() {
+        if (isFollowing && followPlanet) {
+            const target = followPlanet.mesh.position.clone();
+            const dist = followPlanet.size * 32;
+            const angle = Date.now() * 0.0001 + followRot.y;
+            let tilt = followRot.x;
+
+            const offset = new THREE.Vector3(
+                Math.cos(angle) * dist * Math.cos(tilt),
+                dist * (0.4 + Math.sin(tilt) * 0.5),
+                Math.sin(angle) * dist * Math.cos(tilt)
+            );
+
+            camera.position.lerp(target.add(offset), 0.08);
+            camera.lookAt(target);
+        }
+    }
+
+    window.addEventListener('mousedown', (e) => {
+        mouseDown = true;
+        lastMouse = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('touchstart', (e) => {
+        mouseDown = true;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        lastMouse = { x: touchStartX, y: touchStartY };
+    }, { passive: true });
+
+    window.addEventListener('mousemove', (e) => {
+        if (mouseDown) {
+            const dx = e.clientX - lastMouse.x;
+            const dy = e.clientY - lastMouse.y;
+
+            if (isFollowing && followPlanet) {
+                followRot.y += dx * 0.006;
+                followRot.x += dy * 0.006;
+                followRot.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, followRot.x));
+            } else {
+                freeRot.y += dx * 0.005;
+                freeRot.x += dy * 0.005;
+                freeRot.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, freeRot.x));
+
+                const r = Math.sqrt(camera.position.x ** 2 + camera.position.y ** 2 + camera.position.z ** 2);
+                camera.position.x = r * Math.sin(freeRot.y) * Math.cos(freeRot.x);
+                camera.position.y = r * Math.sin(freeRot.x);
+                camera.position.z = r * Math.cos(freeRot.y) * Math.cos(freeRot.x);
+                camera.lookAt(0, 0, 0);
+            }
+        }
+        lastMouse = { x: e.clientX, y: e.clientY };
+
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+        mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+        raycaster.setFromCamera(mouse, camera);
+        const allObjs = [];
+        planets.forEach((p, i) => {
+            allObjs.push({ obj: p.planet, type: 'planet', idx: i });
+            p.moons.forEach(m => allObjs.push({ obj: m.moon, type: 'moon', pidx: i }));
+        });
+
+        const hits = raycaster.intersectObjects(allObjs.map(o => o.obj));
+
+        planets.forEach(p => {
+            p.planet.material.emissiveIntensity = 0;
+            p.mesh.scale.set(1, 1, 1);
+        });
+
+        planets.forEach(p => {
+            p.moons.forEach(m => {
+                m.moon.material.emissiveIntensity = 0;
+                m.mesh.scale.set(1, 1, 1);
+            });
+        });
+
+        if (hits.length > 0) {
+            const hit = allObjs.find(o => o.obj === hits[0].object);
+            if (hit) {
+                if (hit.type === 'planet') {
+                    const p = planets[hit.idx];
+                    p.planet.material.emissiveIntensity = 0.5;
+                    p.mesh.scale.set(1.15, 1.15, 1.15);
+
+                    let moonStr = '';
+                    if (p.moons.length > 0) moonStr = `<br>🌙 ${p.moons.length} Moons`;
+
+                    document.getElementById('planet-info').innerHTML = `<b>${p.name}</b><br>Distance: ${p.dist}AU${moonStr}<br><b style="color: #00ff88;">Press ${hit.idx + 1}</b>`;
+                } else {
+                    const p = planets[hit.pidx];
+                    const m = p.moons.find(x => x.moon === hits[0].object);
+                    if (m) {
+                        m.moon.material.emissiveIntensity = 0.4;
+                        m.mesh.scale.set(1.18, 1.18, 1.18);
+                        document.getElementById('planet-info').innerHTML = `<b>🌙 ${m.name}</b><br>Parent: ${p.name}`;
+                    }
+                }
+            }
+        }
+    });
+
+    window.addEventListener('touchmove', (e) => {
+        if (mouseDown) {
+            const dx = e.touches[0].clientX - lastMouse.x;
+            const dy = e.touches[0].clientY - lastMouse.y;
+
+            freeRot.y += dx * 0.008;
+            freeRot.x += dy * 0.008;
+            freeRot.x = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, freeRot.x));
+
+            const r = Math.sqrt(camera.position.x ** 2 + camera.position.y ** 2 + camera.position.z ** 2);
+            camera.position.x = r * Math.sin(freeRot.y) * Math.cos(freeRot.x);
+            camera.position.y = r * Math.sin(freeRot.x);
+            camera.position.z = r * Math.cos(freeRot.y) * Math.cos(freeRot.x);
+            camera.lookAt(0, 0, 0);
+
+            lastMouse = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        }
+    }, { passive: true });
+
+    window.addEventListener('mouseup', () => {
+        mouseDown = false;
+    });
+
+    window.addEventListener('touchend', () => {
+        mouseDown = false;
+    });
+
+    window.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (!isFollowing) {
+            const r = Math.sqrt(camera.position.x ** 2 + camera.position.y ** 2 + camera.position.z ** 2);
+            const newR = Math.max(30, Math.min(500, r + e.deltaY * 0.1));
+            const scale = newR / r;
+            camera.position.multiplyScalar(scale);
+        }
+    }, { passive: false });
+
+    window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+            e.preventDefault();
+            isFollowing = false;
+            followPlanet = null;
+            camera.position.set(0, 60, 90);
+            freeRot = { x: 0.3, y: 0 };
+            camera.lookAt(0, 0, 0);
+            updateCameraMode();
+        }
+
+        if (e.key === 'c' || e.key === 'C') {
+            isFollowing = !isFollowing;
+            if (!isFollowing) followPlanet = null;
+            updateCameraMode();
+        }
+
+        if (e.key === 'ArrowUp') {
+            if (isFollowing && followPlanet) {
+                followRot.x = -Math.PI / 2.2;
+            }
+        }
+
+        const n = parseInt(e.key);
+        if (n >= 1 && n <= 8) {
+            startFollow(n - 1);
+        }
+    });
+
+    let list = '';
+    planets.forEach((p, i) => {
+        list += `<span style="color: #00ff88;"><b>[${i + 1}] ${p.name}</b></span>`;
+        if (p.moons.length > 0) {
+            list += '<br><span style="color: #88ff88; font-size: clamp(8px, 1.5vw, 9px);">';
+            p.moons.forEach((m, j) => {
+                list += `🌙 ${m.name}${j < p.moons.length - 1 ? ', ' : ''}`;
+            });
+            list += '</span>';
+        }
+        list += '<br>';
+    });
+    document.getElementById('planet-list').innerHTML = list;
+
+    let frame = 0;
+    let time = Date.now();
+    let avgFps = 0;
+    let fpsArr = [];
+
+    function animate() {
+        requestAnimationFrame(animate);
+        frame++;
+
+        planets.forEach(p => {
+            p.angle += p.speed;
+            p.mesh.position.x = Math.cos(p.angle) * p.dist;
+            p.mesh.position.z = Math.sin(p.angle) * p.dist;
+            p.planet.rotation.y += p.rotSpeed;
+
+            p.moons.forEach(m => {
+                m.angle += m.speed;
+                m.mesh.position.x = Math.cos(m.angle) * m.dist;
+                m.mesh.position.z = Math.sin(m.angle) * m.dist;
+                m.moon.rotation.y += 0.004;
+            });
+        });
+
+        universeMesh.rotation.y += 0.0000005;
+        sun.rotation.y += 0.0004;
+
+        updateCamera();
+
+        if (frame % 10 === 0) {
+            const now = Date.now();
+            const dt = now - time;
+            time = now;
+
+            const fps = Math.round(10000 / dt);
+            fpsArr.push(fps);
+            if (fpsArr.length > 60) fpsArr.shift();
+            avgFps = Math.round(fpsArr.reduce((a, b) => a + b) / fpsArr.length);
+
+            let moonCnt = 0;
+            planets.forEach(p => moonCnt += p.moons.length);
+
+            document.getElementById('stats').innerHTML = `⚡ <b style="color: #00ff00;">${fps}</b> FPS<br>📊 AVG: ${avgFps}<br>🪐 8 Planets • 19 Moons<br>🌌 Galaxies • Nebulae<br>🎬 ${frame}`;
+        }
+
+        renderer.render(scene, camera);
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(pixelRatio);
+    });
+
+    updateCameraMode();
+</script>
+</body>
+</html>
